@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Schatzjagd im Zahlenreich</title>
+<style>
+:root{--sea:#0b4f60;--deep:#073a47;--perg:#f6e7bd;--perg2:#ecd49a;--ink:#2f2410;--braun:#8a5a1c;--rot:#b3261e;--gold:#e0a100}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:20px/1.5 "Trebuchet MS",Verdana,sans-serif;color:var(--ink);background:var(--sea);min-height:100vh}
+header{background:var(--deep);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+h1{font:700 1.5rem Georgia,serif;margin:0}
+#tot{font-weight:700;background:#fff;color:var(--deep);padding:6px 14px;border-radius:20px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--perg);border:5px solid var(--braun);border-radius:20px;padding:22px;box-shadow:0 6px 0 var(--deep)}
+h2{font:700 1.5rem Georgia,serif;margin:0 0 10px}
+.q{font-size:1.4rem;line-height:1.4}
+p{margin:0 0 12px}
+.btn{min-height:54px;font:inherit;font-weight:700;padding:8px 20px;border-radius:14px;border:3px solid var(--deep);background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{background:#fff6d6}
+.pri{background:var(--sea);color:#fff}
+.pri:hover{background:var(--deep)}
+.btn:disabled{cursor:default;opacity:1}
+:focus-visible{outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 8px var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.ex{background:#fff;border:3px dashed var(--braun);border-radius:14px;padding:12px 16px;margin:12px 0}
+.path{list-style:none;margin:20px 0;padding:0}
+.path li:not(:last-child)::after{content:"";display:block;height:22px;border-left:6px dotted var(--braun);margin-left:42px}
+.path li:nth-child(even) .st{margin-left:28px;width:calc(100% - 28px)}
+.st{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;padding:12px 16px;min-height:72px;background:#fff;border:4px solid var(--deep);border-radius:18px;cursor:pointer}
+.st.done{background:#dff2e0;border-color:#1e6b32}
+.st:hover{background:#fff6d6}
+.ic{font-size:2.2rem}
+.bar{height:16px;background:#fff;border:3px solid var(--deep);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.prog{font-weight:700;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.opt{text-align:left}
+.opt.sel{background:var(--sea);color:#fff}
+.inp{font:inherit;font-size:1.5rem;padding:10px 14px;border:4px solid var(--deep);border-radius:14px;width:100%;max-width:340px}
+.mrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:3px solid var(--deep);border-radius:14px;padding:8px 14px;margin-bottom:10px}
+select{font:inherit;padding:10px;border:3px solid var(--deep);border-radius:10px;min-height:48px;max-width:100%}
+.pool,.slots{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.pool{min-height:64px;padding:8px;border:3px dashed var(--braun);border-radius:14px}
+.sl{display:flex;align-items:center;gap:8px;min-width:150px;min-height:68px;padding:6px 10px;border:3px dashed var(--deep);border-radius:14px;background:#fff}
+.sl .n{font-weight:700}
+.chip{min-width:100px}
+.fb{margin-top:14px;border-radius:14px;padding:0}
+.fb:not(:empty){padding:12px 16px;border:3px solid}
+.good{background:#d9f2dc;color:#0f4a1f;border-color:#1e6b32}
+.bad{background:#fde0dd;color:#7a1610;border-color:var(--rot)}
+.tip{background:#fff4c2;color:#4a3800;border-color:var(--gold)}
+.big{font-size:2.4rem;margin:6px 0}
+.ov{padding-left:22px}
+.sr{position:absolute;left:-9999px}
+footer{max-width:760px;margin:0 auto;padding:6px 16px 30px;color:#fff;font-size:.9rem}
+footer .btn{min-height:44px;font-size:.9rem}
+@media(max-width:480px){body{font-size:18px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><h1>🏴‍☠️ Die Schatzjagd im Zahlenreich</h1><div id="tot" aria-live="polite"></div></header>
+<main id="app"><noscript>Bitte schalte JavaScript ein, damit die Schatzjagd startet.</noscript></main>
+<footer>
+<p>Hier werden keine persönlichen Daten gesammelt. Deine Sterne und Punkte bleiben nur in diesem Browser.</p>
+<button class="btn" id="reset">Ergebnisse löschen</button>
+</footer>
+<script>
+const S=[
+{id:'hafen',icon:'⚓',name:'Hafen der Zahlen: Zahlen lesen',ex:'25_000 sprichst du „fünfundzwanzigtausend“. Erst kommen die Tausender, dann der Rest.',tasks:[
+{t:'mc',q:'Wie schreibt man 450_000 in Worten?',o:['vierhundertfünfzigtausend','viertausendfünfhundert','vierhundertfünftausend','vierhundertfünfzig'],a:0,h:'450_000 sind 450 Tausender.',w:'450_000 sind 450 Tausender: vierhundertfünfzigtausend.'},
+{t:'in',q:'Schreibe als Zahl: dreihundertzwölftausend',a:'312000',h:'Erst 312, dann „tausend“: drei Nullen dahinter.',w:'312 Tausender schreibst du 312_000.'},
+{t:'match',q:'Welches Wort passt zu welcher Zahl?',left:['7_000','70_000','700_000'],opts:['siebzigtausend','siebenhunderttausend','siebentausend'],a:[2,0,1],h:'Zähle die Nullen: Je mehr Nullen, desto größer die Zahl.',w:'7_000 = siebentausend, 70_000 = siebzigtausend, 700_000 = siebenhunderttausend.'},
+{t:'in',q:'Wie heißt die größte sechsstellige Zahl?',a:'999999',h:'Sechs Ziffern, jede so groß wie möglich.',w:'Sechs Neunen: 999_999. Danach kommt 1_000_000.'}]},
+{id:'insel',icon:'🏝️',name:'Stellenwert-Insel',ex:'In 725_391 steht die 2 bei den Zehntausendern, sie hat den Wert 20_000. Von rechts: Einer, Zehner, Hunderter, Tausender, Zehntausender, Hunderttausender.',tasks:[
+{t:'mc',q:'Welche Ziffer steht in 538_462 an der Tausenderstelle?',o:['3','8','4','5'],a:1,h:'Zähle von rechts: Einer, Zehner, Hunderter, Tausender.',w:'Von rechts: 2 Einer, 6 Zehner, 4 Hunderter, 8 Tausender.'},
+{t:'in',q:'Welche Ziffer steht in 614_208 an der Zehntausenderstelle?',a:'1',h:'Ganz links stehen die Hunderttausender, dann kommen die Zehntausender.',w:'6 Hunderttausender, 1 Zehntausender. Die Antwort ist 1.'},
+{t:'match',q:'Welchen Wert hat die Ziffer 5?',left:['Die 5 in 52_000','Die 5 in 25_000','Die 5 in 502_000'],opts:['500_000','5_000','50_000'],a:[2,1,0],h:'Schau, an welcher Stelle die 5 steht.',w:'52_000: 50_000. 25_000: 5_000. 502_000: 500_000.'},
+{t:'in',q:'4 Hunderttausender + 2 Tausender + 7 Zehner. Welche Zahl ist das?',a:'402070',h:'Leere Stellen füllst du mit einer Null.',w:'402_070: Die Stellen der Hunderter und Einer sind leer, also Nullen.'}]},
+{id:'bucht',icon:'⚖️',name:'Vergleichs-Bucht',ex:'41_000 ist größer als 14_000, denn 4 Zehntausender sind mehr als 1 Zehntausender. Vergleiche immer von links nach rechts.',tasks:[
+{t:'mc',q:'Welches Zeichen passt? 345_678 ▢ 354_678',o:['<','>','='],a:0,h:'Vergleiche von links: 3 = 3, dann 4 und 5.',w:'Bei den Zehntausendern ist 4 kleiner als 5. Also 345_678 < 354_678.'},
+{t:'order',q:'Ordne von klein nach groß. Tippe die Karten an oder ziehe sie.',items:['90_000','900_000','9_000','99_000'],a:['9_000','90_000','99_000','900_000'],h:'Weniger Stellen heißt kleiner.',w:'Richtig ist: 9_000, 90_000, 99_000, 900_000.'},
+{t:'order',q:'Ordne von groß nach klein.',items:['123_456','99_999','123_465','132_456'],a:['132_456','123_465','123_456','99_999'],h:'99_999 hat nur fünf Stellen. Bei den anderen entscheidet die erste Stelle, die anders ist.',w:'Richtig ist: 132_456, 123_465, 123_456, 99_999.'},
+{t:'mc',q:'Welche Zahl liegt zwischen 450_000 und 460_000?',o:['445_000','465_000','455_000','460_001'],a:2,h:'Die Zahl muss größer als die erste und kleiner als die zweite sein.',w:'455_000 ist größer als 450_000 und kleiner als 460_000.'}]},
+{id:'dschungel',icon:'🌴',name:'Nachbar-Dschungel',ex:'Vor 20_000 steht 19_999, nach 20_000 steht 20_001. Runden: 3_460 auf Hunderter ergibt 3_500, weil die Zehnerstelle 6 aufrundet.',tasks:[
+{t:'in',q:'Welche Zahl steht direkt vor 300_000?',a:'299999',h:'Ziehe 1 ab.',w:'Eins weniger als 300_000 ist 299_999.'},
+{t:'in',q:'Welche Zahl steht direkt nach 649_999?',a:'650000',h:'Rechne plus 1. Achtung, es gibt einen Übertrag.',w:'649_999 + 1 = 650_000.'},
+{t:'mc',q:'Runde 346_700 auf Tausender.',o:['346_000','347_000','350_000','340_000'],a:1,h:'Schau auf die Hunderterstelle. 0 bis 4 rundest du ab, 5 bis 9 auf.',w:'Die Hunderterstelle ist 7, also wird aufgerundet: 347_000.'},
+{t:'match',q:'Runde auf Zehntausender.',left:['23_000','27_000','44_000'],opts:['30_000','40_000','20_000'],a:[2,0,1],h:'Schau auf die Tausenderstelle.',w:'23_000 wird 20_000, 27_000 wird 30_000, 44_000 wird 40_000.'}]},
+{id:'berg',icon:'⛰️',name:'Zahlenstrahl-Berg',ex:'Auf dem Zahlenstrahl von 0 bis 1_000_000 liegt 500_000 genau in der Mitte.',tasks:[
+{t:'mc',q:'Eine Marke liegt auf dem Zahlenstrahl genau in der Mitte zwischen 400_000 und 500_000. Welche Zahl ist es?',o:['440_000','450_000','460_000','405_000'],a:1,h:'Die Mitte ist die Hälfte des Abstands.',w:'Der Abstand ist 100_000, die Hälfte ist 50_000. 400_000 + 50_000 = 450_000.'},
+{t:'mc',q:'Wie viele Tausender sind eine Million?',o:['100','10_000','1_000','10'],a:2,h:'Eine Million hat sechs Nullen, Tausend hat drei.',w:'1_000 mal 1_000 sind 1_000_000.'},
+{t:'in',q:'Wie viele Hunderttausender sind eine Million?',a:'10',h:'Zähle in Hunderttausender-Schritten bis 1_000_000.',w:'10 mal 100_000 sind 1_000_000.'},
+{t:'order',q:'Ordne die Zahlen auf dem Zahlenstrahl von links nach rechts, also von klein nach groß.',items:['750_000','1_000_000','250_000','500_000'],a:['250_000','500_000','750_000','1_000_000'],h:'Die Hälfte von 1_000_000 ist 500_000.',w:'Von klein nach groß: 250_000, 500_000, 750_000, 1_000_000.'}]}
+];
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fm=s=>esc(String(s).replace(/_/g,'\u00a0'));
+const plain=s=>String(s).replace(/_/g,'');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const $=s=>document.querySelector(s);
+const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+const stars=p=>p>=32?3:p>=20?2:1;
+const star=n=>'<span aria-label="'+n+' von 3 Sternen">'+'★'.repeat(n)+'☆'.repeat(3-n)+'</span>';
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const TTS='speechSynthesis' in window;
+const rb=()=>TTS?'<button class="btn" id="say">🔊 Vorlesen</button>':'';
+let P=load(),cur={};
+function load(){try{const d=JSON.parse(localStorage.getItem('zahlenreich'));return d&&d.r?d:{r:{}}}catch(e){return{r:{}}}}
+function save(){try{localStorage.setItem('zahlenreich',JSON.stringify(P))}catch(e){}}
+function head(){let st=0,pt=0;for(const k in P.r){st+=stars(P.r[k].p);pt+=P.r[k].p}$('#tot').textContent='⭐ '+st+' Sterne · '+pt+' Punkte'}
+function say(t){if(!TTS)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(t));u.lang='de-DE';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.indexOf('de')===0);if(v)u.voice=v;speechSynthesis.speak(u)}
+document.addEventListener('click',e=>{if(e.target.closest('#say'))say(cur.say||'')});
+
+function map(){
+  const all=S.every(s=>P.r[s.id]);cur={say:'Das ist deine Schatzkarte. Wähle eine Station.'};head();
+  app.innerHTML='<section class="card"><h2>🧭 Deine Schatzkarte</h2><p>Finde den Schatz im Zahlenreich! Tippe auf eine Station. Am besten gehst du der Reihe nach.</p><ol class="path">'+
+  S.map((s,i)=>{const r=P.r[s.id];return '<li><button class="st'+(r?' done':'')+'" data-i="'+i+'"><span class="ic" aria-hidden="true">'+s.icon+'</span><span><b>'+esc(s.name)+'</b><br>'+(r?star(stars(r.p)):'Noch nicht besucht')+'</span></button></li>'}).join('')+
+  '</ol>'+(all?'<button class="btn pri" id="chest">🏆 Schatztruhe öffnen</button>':'')+'<div class="row">'+rb()+'</div></section>';
+  document.querySelectorAll('.st').forEach(b=>b.onclick=()=>intro(+b.dataset.i));on('chest',chest);
+}
+function intro(i){
+  const s=S[i];cur={s:i,t:0,pts:[],res:[],say:s.name+'. Beispiel vorab. '+s.ex};
+  app.innerHTML='<section class="card"><h2>'+s.icon+' '+esc(s.name)+'</h2><div class="ex"><b>Beispiel vorab</b><p>'+fm(s.ex)+'</p></div><p>Es warten '+s.tasks.length+' Aufgaben auf dich.</p><div class="row">'+rb()+'<button class="btn pri" id="go">Los geht’s</button><button class="btn" id="back">Zur Karte</button></div></section>';
+  on('go',task);on('back',map);$('#go').focus();
+}
+function task(){
+  const s=S[cur.s],k=s.tasks[cur.t],n=s.tasks.length;
+  cur.att=0;cur.sel=null;cur.fin=false;cur.placed=k.t==='order'?k.a.map(()=>null):null;
+  cur.say=k.q.replace('▢','und')+(k.t==='mc'?' '+k.o.join(', '):k.t==='match'?' '+k.left.join(', '):'');
+  let body='';
+  if(k.t==='mc')body='<div class="opts">'+k.o.map((o,i)=>'<button class="btn opt" data-i="'+i+'" aria-pressed="false">'+fm(o)+'</button>').join('')+'</div>';
+  if(k.t==='in')body='<input id="in" class="inp" type="text" inputmode="numeric" autocomplete="off" aria-label="Deine Antwort" placeholder="Deine Zahl">';
+  if(k.t==='match')body=k.left.map(l=>'<label class="mrow"><span>'+fm(l)+'</span><select class="mt" aria-label="'+esc(plain(l))+'"><option value="-1">Wähle …</option>'+k.opts.map((o,j)=>'<option value="'+j+'">'+fm(o)+'</option>').join('')+'</select></label>').join('');
+  if(k.t==='order')body='<div id="ord"></div>';
+  app.innerHTML='<section class="card"><p class="prog">'+esc(s.name)+' · Aufgabe '+(cur.t+1)+' von '+n+'</p><div class="bar"><i style="width:'+(cur.t/n*100)+'%"></i></div><h2 class="q">'+fm(k.q)+'</h2>'+body+
+  '<div id="fb" class="fb" role="status" aria-live="polite"></div><div class="row">'+rb()+'<button class="btn" id="tip">💡 Tipp</button><button class="btn pri" id="chk">Prüfen</button><button class="btn pri" id="nxt" hidden>Weiter</button></div></section>';
+  if(k.t==='mc')document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(cur.fin)return;cur.sel=+b.dataset.i;document.querySelectorAll('.opt').forEach(x=>{const a=x===b;x.classList.toggle('sel',a);x.setAttribute('aria-pressed',a)})});
+  if(k.t==='in'){const i=$('#in');i.onkeydown=e=>{if(e.key==='Enter')check()};i.focus()}
+  if(k.t==='order')renderOrder();
+  on('tip',()=>{const f=$('#fb');f.className='fb tip';f.textContent='Tipp: '+plain(k.h)});
+  on('chk',check);on('nxt',next);
+}
+function renderOrder(){
+  const k=S[cur.s].tasks[cur.t],o=$('#ord');
+  const chip=(x,sl)=>'<button class="btn chip" draggable="true" data-v="'+esc(x)+'"'+(sl!==undefined?' data-s="'+sl+'"':'')+(cur.fin?' disabled':'')+'>'+fm(x)+'</button>';
+  o.innerHTML='<p>Karten:</p><div class="pool">'+k.items.filter(x=>cur.placed.indexOf(x)<0).map(x=>chip(x)).join('')+'</div><p>Deine Reihenfolge:</p><div class="slots">'+
+  cur.placed.map((x,i)=>'<div class="sl" data-d="'+i+'"><span class="n">'+(i+1)+'.</span>'+(x?chip(x,i):'')+'</div>').join('')+'</div>';
+  o.onclick=e=>{const b=e.target.closest('.chip');if(!b||cur.fin)return;const v=b.dataset.v;
+    if(b.dataset.s!==undefined)cur.placed[+b.dataset.s]=null;else{const f=cur.placed.indexOf(null);if(f>=0)cur.placed[f]=v}
+    renderOrder()};
+  o.ondragstart=e=>{const b=e.target.closest('.chip');if(b&&!cur.fin)e.dataTransfer.setData('text/plain',b.dataset.v)};
+  o.ondragover=e=>{if(e.target.closest('.sl'))e.preventDefault()};
+  o.ondrop=e=>{const d=e.target.closest('.sl');if(!d||cur.fin)return;e.preventDefault();const v=e.dataTransfer.getData('text/plain');if(!k.items.includes(v))return;
+    const old=cur.placed.indexOf(v);if(old>=0)cur.placed[old]=null;cur.placed[+d.dataset.d]=v;renderOrder()};
+}
+function sol(k){
+  if(k.t==='mc')return fm(k.o[k.a]);
+  if(k.t==='in')return fm(k.a.replace(/\B(?=(\d{3})+(?!\d))/g,'_'));
+  if(k.t==='order')return k.a.map(fm).join(' → ');
+  return k.left.map((l,i)=>fm(l)+' → '+fm(k.opts[k.a[i]])).join('; ');
+}
+function check(){
+  const k=S[cur.s].tasks[cur.t],f=$('#fb');if(cur.fin)return;let ready=true,r=false;
+  if(k.t==='mc'){ready=cur.sel!==null;r=cur.sel===k.a}
+  if(k.t==='in'){const v=$('#in').value.replace(/\D/g,'');ready=v!=='';r=v===k.a}
+  if(k.t==='order'){ready=cur.placed.every(x=>x!==null);r=cur.placed.every((x,i)=>x===k.a[i])}
+  if(k.t==='match'){const m=[...document.querySelectorAll('.mt')];ready=m.every(e=>e.value!=='-1');r=m.every((e,i)=>+e.value===k.a[i])}
+  if(!ready){f.className='fb tip';f.textContent='Bitte beantworte zuerst die ganze Aufgabe.';return}
+  if(r){const p=cur.att===0?10:cur.att===1?5:0;finish(true,p);f.className='fb good';f.textContent=pick(['Super!','Richtig!','Toll gemacht!','Genau!'])+' 🌟 +'+p+' Punkte'}
+  else{cur.att++;
+    if(cur.att>=2){finish(false,0);f.className='fb bad';f.innerHTML='Das war eine knifflige Aufgabe. Fehler gehören zum Lernen! <b>Lösung:</b> '+sol(k)+'<br>'+fm(k.w)}
+    else{f.className='fb bad';f.innerHTML=pick(['Fast! Schau noch einmal genau hin.','Nicht schlimm, probier es nochmal!','Noch nicht ganz. Du schaffst das!'])+'<br>Hinweis: '+fm(k.h)}}
+}
+function finish(ok,p){
+  cur.fin=true;cur.pts.push(p);cur.res.push(ok?1:0);
+  document.querySelectorAll('#app input,#app select,#app .opt,#app .chip').forEach(e=>e.disabled=true);
+  $('#chk').hidden=true;$('#tip').hidden=true;const n=$('#nxt');n.hidden=false;n.focus();
+}
+function next(){cur.t++;cur.t>=S[cur.s].tasks.length?done():task()}
+function done(){
+  const s=S[cur.s],p=sum(cur.pts),n=cur.res.length,ok=sum(cur.res),st=stars(p),old=P.r[s.id];
+  if(!old||p>=old.p)P.r[s.id]={p:p,res:cur.res};save();head();
+  const msg=st===3?'Fantastisch, du bist ein echter Zahlen-Pirat! 🏴‍☠️':st===2?'Prima! Mit etwas Übung holst du alle drei Sterne.':'Gut gemacht, du bleibst dran! Versuch es gern noch einmal.';
+  cur.say='Station geschafft. Du hast '+p+' von '+n*10+' Punkten. '+msg;
+  app.innerHTML='<section class="card"><h2>Station geschafft! '+s.icon+'</h2><p class="big">'+star(st)+'</p><p>Du hast <b>'+p+' von '+n*10+' Punkten</b> und <b>'+ok+' von '+n+'</b> Aufgaben gelöst.</p><ul class="ov">'+
+  s.tasks.map((k,i)=>'<li>'+(cur.res[i]?'✅<span class="sr">richtig</span>':'🔁<span class="sr">nochmal üben</span>')+' '+fm(k.q)+'</li>').join('')+'</ul><p>'+msg+'</p><div class="row">'+rb()+'<button class="btn" id="again">Nochmal spielen</button><button class="btn pri" id="back">Zur Karte</button></div></section>';
+  on('again',()=>intro(cur.s));on('back',map);$('#back').focus();
+}
+function chest(){
+  let st=0,pt=0;S.forEach(s=>{st+=stars(P.r[s.id].p);pt+=P.r[s.id].p});
+  cur.say='Du hast den Schatz gefunden! Du hast '+st+' von 15 Sternen und '+pt+' von 200 Punkten.';
+  app.innerHTML='<section class="card"><h2>🏆 Du hast den Schatz gefunden!</h2><p class="big" aria-hidden="true">💎👑💰</p><p>Du bist durch das ganze Zahlenreich gereist und kennst jetzt den Zahlenraum bis 1 Million.</p><p><b>'+st+' von 15 Sternen</b> und <b>'+pt+' von 200 Punkten</b>.</p><p>Du kannst jede Station wiederholen und noch mehr Sterne sammeln.</p><div class="row">'+rb()+'<button class="btn pri" id="back">Zur Karte</button></div></section>';
+  on('back',map);
+}
+on('reset',()=>{if(confirm('Möchtest du alle Sterne und Punkte löschen?')){P={r:{}};save();map()}});
+map();
+</script>
+</body>
+</html>
